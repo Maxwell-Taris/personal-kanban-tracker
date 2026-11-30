@@ -138,5 +138,24 @@
     "priceNote": "约 ¥30/月（估计）",
     "notes": "VPN/网络加速。月费约 ¥30（估计金额，用户称大概 30 左右）。下次续费 2026-12-05 由 2026-11-14 到期提醒邮件所写剩余 21 天推算。",
     "remind": false
+  },
+  {
+    "id": "sstank-vpn",
+    "name": "SSTANK VPN（每月 200G）",
+    "category": "网络",
+    "price": 8.3333,
+    "annualPrice": 100,
+    "renew": "2027-10-17",
+    "payment": "支付方式未记录",
+    "dayOfMonth": 17,
+    "recurring": "yearly",
+    "currency": "CNY",
+    "priceNote": "¥100/年（折合约 ¥8.33/月）",
+    "notes": "VPN。每月流量配额 200G。2026-10-17 实付年费 ¥100。下次续费 2027-10-17 由付款日推算（2026-10-17 加一年），不是账单核对，该次续费尚未支付。",
+    "lastPaid": "2026-10-17",
+    "remind": false,
+    "payments": [
+      {"date": "2026-10-17", "amount": 100}
+    ]
   }
 ]
