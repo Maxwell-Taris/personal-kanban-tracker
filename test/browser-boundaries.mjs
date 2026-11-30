@@ -82,6 +82,7 @@ async function snapshot(cdp, iso) {
         trendList: (document.querySelector('#trend .month-list') || {}).innerText || '',
         claude: card('claude-pro'),
         old: card('claude-pro-old'),
+        sstank: card('sstank-vpn'),
         claudeUp: up ? up.innerText : '',
         claudeBadge: !!(up && up.querySelector('.b-est')),
         oldUp: !!oldUp,
@@ -162,17 +163,20 @@ try {
   await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: mockDateSource() });
 
   const nov = await snapshot(cdp, '2026-11-24');
-  check('11-24 月均仍是 ¥500，封禁旧号不计入', nov.total === '¥500');
-  check('11-24 订阅数不含封禁旧号', nov.count === '8');
+  check('11-24 月均是 ¥509，含 SSTANK 月均且封禁旧号不计入', nov.total === '¥509');
+  check('11-24 订阅数不含封禁旧号', nov.count === '9');
   check('11-24 需关注为 0', nov.soon === '0');
   check('11-24 当月实付仍是 ¥935', nov.trendHead.includes('当月实付 ¥935'));
-  check('11-24 今年累计仍是 ¥991', nov.trendHead.includes('今年累计实付 ¥991'));
+  check('11-24 今年累计含 10 月 SSTANK ¥100 后是 ¥1091', nov.trendHead.includes('今年累计实付 ¥1091'));
+  check('11-24 10 月实付是 SSTANK ¥100', nov.trendList.includes('2026年10月') && nov.trendList.includes('订阅实付 ¥100'));
   check('11-24 趋势还没有 12 月行', !nov.trendList.includes('2026年12月'));
   check('11-24 未来 30 天含预计 ¥320', nov.upcomingHead.includes('含预计 ¥320'));
   check('11-24 新号在未来续费里并标预计', nov.claudeUp.includes('2026-12-19（预计）') && nov.claudeBadge);
   check('11-24 旧号不在未来续费', nov.oldUp === false && !nov.upcoming.includes('旧账号'));
   check('11-24 旧号卡片是已封禁', nov.old.includes('已封禁') && !nov.old.includes('2026-12-09'));
   check('11-24 新号卡片标预计，不是即将到期', nov.claude.includes('（预计）') && nov.claude.includes('预计') && !nov.claude.includes('即将到期'));
+  check('11-24 SSTANK 是年费 ¥100，配额 200G 不在价格里', nov.sstank.includes('SSTANK VPN') && nov.sstank.includes('每月 200G') && nov.sstank.includes('¥100/年（折合约 ¥8.33/月）') && nov.sstank.includes('2027-10-17') && !nov.sstank.includes('¥200') && !nov.sstank.includes('预计'));
+  check('11-24 SSTANK 不在未来 30 天', !nov.upcoming.includes('SSTANK'));
   check('11-24 AI 月费不含旧号 185', nov.ai.includes('¥415/月'));
   const pop = await openCalendar(cdp);
   check('11-24 日历 12-19 弹出预计', pop.text.includes('Claude Pro') && pop.text.includes('（预计）') && !pop.text.includes('旧账号'));
@@ -183,7 +187,8 @@ try {
   check('12-01 12 月行是 ¥150', dec1.trendList.includes('2026年12月') && dec1.trendList.includes('¥150'));
   check('12-01 新号仍在未来 30 天并标预计', dec1.claudeUp.includes('（预计）') && dec1.claudeBadge);
   check('12-01 旧号仍不在未来续费', dec1.oldUp === false);
-  check('12-01 月均与订阅数不变', dec1.total === '¥500' && dec1.count === '8');
+  check('12-01 月均与订阅数不变', dec1.total === '¥509' && dec1.count === '9');
+  check('12-01 SSTANK 的 10 月 ¥100 仍在，12 月未再记一笔', dec1.trendList.includes('2026年10月') && dec1.trendList.includes('订阅实付 ¥100') && dec1.sstank.includes('2027-10-17') && !dec1.upcoming.includes('SSTANK'));
 
   const dec19 = await snapshot(cdp, '2026-12-19');
   check('12-19 新号仍在未来 30 天，写成预计今天续费', dec19.claudeUp.includes('预计今天续费') && dec19.claudeBadge);

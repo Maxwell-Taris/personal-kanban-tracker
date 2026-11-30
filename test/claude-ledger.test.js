@@ -65,10 +65,10 @@ test('other subscriptions and the KYC one-off are unchanged', () => {
   assert.deepEqual(subs.map(s => s.id), [
     'chatgpt-plus', 'grok-bot', 'claude-pro', 'claude-pro-old',
     'us-residential-ip', 'qq-music-green-diamond', 'icloud-plus-400gb',
-    'microsoft-365-family', 'glados'
+    'microsoft-365-family', 'glados', 'sstank-vpn'
   ]);
   for (const s of subs) {
-    if (s.id === 'claude-pro' || s.id === 'claude-pro-old') continue;
+    if (s.id === 'claude-pro' || s.id === 'claude-pro-old' || s.id === 'sstank-vpn') continue;
     assert.equal(s.payments, undefined, s.id);
     assert.equal(s.renewEstimated, undefined, s.id);
     assert.equal(s.status, undefined, s.id);
@@ -118,7 +118,8 @@ test('2026-11-24 books only known November payments, including both Claude amoun
     oneoffs: 280
   });
   assert.equal(s['2026-11'].total, 935);
-  assert.equal(s['2026-11'].cumulative, 56.3 + 935);
+  assert.equal(s['2026-11'].cumulative, 56.3 + 100 + 935);
+  assert.deepEqual(parts('2026-11-24', '2026-10'), { 'sstank-vpn': 100 });
 });
 
 test('December boundary does not book Claude 320 or banned 185 as paid', () => {
@@ -256,9 +257,46 @@ test('default monthly and yearly rules stay in place unless a ledger or estimate
 
 test('active monthly average still includes the new plan and excludes the banned one', () => {
   const active = subs.filter(s => !Ledger.isEnded(s));
-  assert.equal(active.length, 8);
+  assert.equal(active.length, 9);
   assert.ok(active.some(s => s.id === 'claude-pro'));
+  assert.ok(active.some(s => s.id === 'sstank-vpn'));
   assert.ok(!active.some(s => s.id === 'claude-pro-old'));
   const monthly = active.reduce((a, s) => a + (+s.price || 0), 0);
-  assert.equal(monthly.toFixed(0), '500');
+  assert.equal(monthly.toFixed(0), '509');
+});
+
+test('SSTANK VPN is a yearly 网络 plan paid once on 2026-10-17', () => {
+  const s = byId['sstank-vpn'];
+  assert.equal(s.name, 'SSTANK VPN（每月 200G）');
+  assert.equal(s.category, '网络');
+  assert.equal(s.recurring, 'yearly');
+  assert.equal(s.currency, 'CNY');
+  assert.equal(s.annualPrice, 100);
+  assert.equal(s.price, 8.3333);
+  assert.equal(s.priceNote, '¥100/年（折合约 ¥8.33/月）');
+  assert.equal(s.lastPaid, '2026-10-17');
+  assert.equal(s.renew, '2027-10-17');
+  assert.equal(s.remind, false);
+  assert.equal(s.payment, '支付方式未记录');
+  assert.equal(s.renewEstimated, undefined);
+  assert.equal(s.status, undefined);
+  assert.equal(s.endedOn, undefined);
+  assert.deepEqual(s.payments, [{ date: '2026-10-17', amount: 100 }]);
+  assert.match(s.notes, /200G/);
+  assert.match(s.notes, /2026-10-17/);
+  assert.match(s.notes, /由付款日推算/);
+  assert.equal(s.price === 200, false);
+  assert.equal(s.annualPrice === 200, false);
+  assert.equal(String(s.priceNote).includes('200'), false);
+
+  assert.equal(Ledger.chargeInMonth(s, '2026-10', day('2026-11-30')), 100);
+  assert.equal(Ledger.chargeInMonth(s, '2026-11', day('2026-11-30')), 0);
+  assert.equal(Ledger.chargeInMonth(s, '2027-10', day('2027-10-17')), 0);
+  assert.equal(parts('2027-10-17', '2026-10')['sstank-vpn'], 100);
+  assert.equal(parts('2027-10-17', '2027-10')['sstank-vpn'] || 0, 0);
+  assert.equal(Ledger.isEnded(s), false);
+  assert.equal(Ledger.inUpcoming(s, day('2026-11-30')), false);
+  assert.equal(Ledger.inAttention(s, day('2027-10-14')), false);
+  assert.equal(Ledger.renewalNotifyDays(s, day('2027-10-16')), null);
+  assert.equal(Ledger.renewWhen(s, 321).includes('预计'), false);
 });

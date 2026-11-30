@@ -56,7 +56,7 @@ const ym=d=>d.getFullYear()+'年'+(d.getMonth()+1)+'月';
 const iso=d=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 async function loadLive(){
  try{
-  const res=await fetch('data/live.json?v=19',{cache:'no-store',credentials:'same-origin'});
+  const res=await fetch('data/live.json?v=20',{cache:'no-store',credentials:'same-origin'});
   if(!res.ok) throw new Error('http '+res.status);
   const live=await res.json();
   if(Array.isArray(live)&&live.length){subs=live.map(s=>({...s,renew:rel(s.renew)}));save();return true}
